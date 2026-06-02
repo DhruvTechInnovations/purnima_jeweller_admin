@@ -10,7 +10,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/app/components/ui/card";
-import { Lock, Mail, Gem } from "lucide-react";
+import { Lock, Mail, Gem, EyeOff, Eye } from "lucide-react";
 import { toast } from "sonner";
 import loginSchema from "@/services/LoginSchema";
 import { login } from '../lib/api/apiCalls'
@@ -21,6 +21,7 @@ export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, SetShowPassword] = useState(false)
   const router = useRouter();
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -102,7 +103,7 @@ export default function Login() {
                   <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 w-4 h-4 text-gray-400" />
                   <Input
                     id="password"
-                    type="password"
+                    type={showPassword ? "text" : "password"}
                     placeholder="Enter your password"
                     value={password}
                     onChange={(e: any) =>
@@ -112,6 +113,18 @@ export default function Login() {
                     disabled={loading}
                     suppressHydrationWarning
                   />
+                  <button
+                    type="button"
+                    onClick={() => SetShowPassword(!showPassword)}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground"
+                    disabled={loading}
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
                 </div>
               </div>
 
@@ -135,7 +148,7 @@ export default function Login() {
 
               <Button
                 type="submit"
-                className="w-full bg-amber-600 hover:bg-amber-700"
+                className="w-full bg-amber-600 hover:bg-amber-700 cursor-pointer"
                 disabled={loading}
               >
                 {loading ? "Signing in..." : "Sign In"}
@@ -143,7 +156,7 @@ export default function Login() {
             </form>
 
             {/* Demo Credentials */}
-            <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+            {/* <div className="mt-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <p className="text-xs font-medium text-blue-900 mb-2">
                 Demo Credentials:
               </p>
@@ -153,7 +166,7 @@ export default function Login() {
               <p className="text-xs text-blue-700">
                 Password: PurnimaJeweller
               </p>
-            </div>
+            </div> */}
           </CardContent>
         </Card>
 

@@ -1,10 +1,12 @@
 import { toast } from "sonner";
 import axios from "axios"
 import Privateapi from "./axiosInstance";
+import { is } from "zod/locales";
 
 const api = axios.create({
     baseURL: "http://localhost:3005/api/v1",
     timeout: 10000,
+    withCredentials: true,
     headers: {
         "Content-Type": "application/json",
     },
@@ -63,15 +65,15 @@ export const fetchDashboardAnalytics = async () => {
 export const fetchSchemes = async () => {
     try {
         const response = await api.get("/schemes");
+        console.log('res from fetch', response.data)
         return response.data;
     } catch (error: any) {
         toast.error(error.message);
     }
 }
-
 export const createSchemes = async (newScheme: any) => {
     try {
-        const response = await api.post("/createSchemes", newScheme)
+        const response = await api.post("/create-schemes", newScheme)
         return response.data
     }
     catch (err: any) {
@@ -83,6 +85,17 @@ export const updateScheme = async (shemeId: any) => {
     try {
         const response = await api.put(`/updateScheme/${shemeId}`)
         return response.data
+    } catch (err: any) {
+        toast.error(err.message)
+    }
+}
+
+export const toggleSchemeStatus = async (id: any, is_active: any) => {
+
+    try {
+        const response = await api.patch(`/schemes/${id}/status`, { id, is_active })
+        return response.data
+
     } catch (err: any) {
         toast.error(err.message)
     }
@@ -126,3 +139,9 @@ export const updateInventory = async (sku: string, quantity: number) => {
         toast.error(error.message);
     }
 }
+
+
+
+//========= Notifications ========
+
+

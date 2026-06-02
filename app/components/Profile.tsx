@@ -9,7 +9,8 @@ import {
     Crown,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-
+import { useQuery } from "@tanstack/react-query";
+import { fetchNotifications } from "../../helpers/notifications"
 export default function ProfilePopup({ SidebarOpen }: any) {
     const [open, setOpen] = useState(false);
     const router = useRouter();
@@ -35,7 +36,17 @@ export default function ProfilePopup({ SidebarOpen }: any) {
             );
         };
     }, []);
-
+    const { data, isLoading, error } = useQuery({
+        queryKey: ['notifications'],
+        queryFn: fetchNotifications,
+        refetchInterval: 30000,
+    })
+    const res = data?.data || [];
+    console.log('res', res)
+    const unreadCount = res.filter(
+        (notification: any) => !notification.is_read
+    ).length;
+    console.log('unread count', unreadCount)
     return (
         <div className="p-4 border-gray-200 relative" ref={popupRef}>
             {/* Profile Button */}
@@ -56,10 +67,19 @@ export default function ProfilePopup({ SidebarOpen }: any) {
                     {/* User Info */}
 
                     {SidebarOpen ? (
-                        <div className="text-left">
-                            <p className="text-sm font-medium">
+                        <div className="text-left cursor-pointer">
+                            <div className="text-sm font-medium flex gap-2">
                                 Admin User
-                            </p>
+                                <div className="relative">
+                                    <Bell className="w-4 h-4" />
+
+                                    {unreadCount > 0 && (
+                                        <span className="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] min-w-[16px] h-4 px-1 rounded-full flex items-center justify-center">
+                                            {unreadCount}
+                                        </span>
+                                    )}
+                                </div>
+                            </div>
 
                             <p className="text-xs text-gray-500">
                                 admin@jewel.com
@@ -76,7 +96,9 @@ export default function ProfilePopup({ SidebarOpen }: any) {
             {/* Popup Menu */}
             {open && (
                 <div className="absolute w-40 bottom-20 left-4 right-4 bg-white border border-gray-200 rounded-xl shadow-lg overflow-hidden z-0">
-                    <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-sm cursor-pointer">
+                    <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-gray-50 transition-colors text-sm cursor-pointer"
+                        onClick={() => { router.push('/notifications'); setOpen((prev) => !prev) }}
+                    >
                         <Bell className="w-4 h-4" />
                         Notifications
                     </button>

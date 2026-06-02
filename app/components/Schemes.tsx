@@ -2,29 +2,44 @@
 
 import { useEffect, useState } from 'react';
 import { Plus, Users, Calendar, Percent, Power, IndianRupee, TrendingUp } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '../components/ui/card';
 import { Button } from '../components/ui/button';
 import { Badge } from '../components/ui/badge';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '../components/ui/dialog';
 import { Input } from '../components/ui/input';
 import { Label } from '../components/ui/label';
+import { Textarea } from '../components/ui/textarea'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { Switch } from '../components/ui/switch';
-import { fetchSchemes } from '../../lib/api/apiCalls';  // Corrected import path
+import { fetchSchemes, toggleSchemeStatus } from '../../lib/api/apiCalls';  // Corrected import path
 import { toast } from 'sonner';
+import SchemeModal from './CreateScheme';
 
 export function Schemes() {
     const [schemes, setSchemes] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
-    const [showDialog, setShowDialog] = useState(false);
-    const [newScheme, setNewScheme] = useState({
-        name: '',
-        type: 'Monthly',
-        duration: 11,
-        discount: 0,
-        active: true
-    });
+    const [show, setShow] = useState(false);
+
+    const [newScheme, setNewScheme] =
+        useState({
+
+            title: "",
+
+            subtitle: "",
+
+            type: "Monthly",
+
+            duration: "",
+
+            monthlyAmount: "",
+
+            benefits: "",
+
+            themeColor: "",
+
+            active: true,
+        });
 
     useEffect(() => {
         loadSchemes();
@@ -32,6 +47,7 @@ export function Schemes() {
 
     const loadSchemes = async () => {
         try {
+            console.log('check in the scheme')
             const data = await fetchSchemes();
             setSchemes(data.data);
             console.log("Schemes", data.data)
@@ -42,22 +58,115 @@ export function Schemes() {
             setLoading(false);
         }
     };
+    const active_schemes = schemes.reduce((acc, cur) => {
+        console.log('current', cur)
+        if (cur.is_active) {
+            acc.active++
+        }
+        return acc
+    }, { active: 0 })
 
+    console.log('active_schemes', active_schemes.active)
     const handleCreateScheme = async () => {
+
         try {
-            //   await createScheme(newScheme);
-            toast.success('Scheme created successfully');
-            setShowDialog(false);
-            setNewScheme({ name: '', type: 'Monthly', duration: 11, discount: 0, active: true });
+
+            const payload = {
+
+                title: newScheme.title,
+
+                subtitle: newScheme.subtitle,
+
+                type: newScheme.type,
+
+                duration: newScheme.duration,
+
+                monthlyAmount:
+                    Number(newScheme.monthlyAmount),
+
+                benefits:
+                    newScheme.benefits
+                        .split("\n")
+                        .filter(Boolean),
+
+                themeColor:
+                    newScheme.themeColor,
+
+                active:
+                    newScheme.active,
+            };
+
+
+            const response = await fetch(
+                "http://localhost:3005/api/v1/create-scheme",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json",
+                    },
+
+                    body: JSON.stringify(payload),
+                }
+            );
+
+
+            const data =
+                await response.json();
+
+
+            if (!data.success) {
+
+                throw new Error(
+                    data.message
+                );
+            }
+
+
+            toast.success(
+                "Scheme created successfully"
+            );
+
+
+            // RESET FORM
+            setNewScheme({
+
+                title: "",
+
+                subtitle: "",
+
+                type: "Monthly",
+
+                duration: "",
+
+                monthlyAmount: "",
+
+                benefits: "",
+
+                themeColor: "#5f2f3a",
+
+                active: true,
+            });
+
+
+            // REFRESH LIST
             loadSchemes();
+
         } catch (error) {
-            toast.error('Failed to create scheme');
+
+            console.error(error);
+
+            toast.error(
+                "Failed to create scheme"
+            );
         }
     };
 
     const handleToggleStatus = async (schemeId: string, active: boolean) => {
         try {
-            //   await toggleSchemeStatus(schemeId, active);
+            const response = await toggleSchemeStatus(schemeId, active);
+            console.log('response from the toggle', response)
             toast.success(`Scheme ${active ? 'activated' : 'deactivated'}`);
             loadSchemes();
         } catch (error) {
@@ -81,7 +190,7 @@ export function Schemes() {
                 </div>
                 <Button
                     className="bg-amber-600 hover:bg-amber-700"
-                    onClick={() => setShowDialog(true)}
+                    onClick={() => setShow(true)}
                 >
                     <Plus className="w-4 h-4 mr-2" />
                     Create Scheme
@@ -96,7 +205,7 @@ export function Schemes() {
                             <div>
                                 <p className="text-sm text-gray-600">Active Schemes</p>
                                 <p className="text-2xl font-semibold">
-                                    {schemes.filter(s => s.active).length}
+                                    {active_schemes.active}
                                 </p>
                             </div>
                             <Power className="w-8 h-8 text-green-600" />
@@ -138,13 +247,13 @@ export function Schemes() {
                 <h3 className="text-lg font-semibold text-gray-900 mb-4">Scheme Performance Breakdown</h3>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {schemes.map((scheme) => (
-                        <Card key={scheme.id} className={!scheme.active ? 'opacity-60' : ''}>
+                        <Card key={scheme.id} className={!scheme.is_active ? 'opacity-60' : ''}>
                             <CardHeader>
                                 <div className="flex items-start justify-between">
                                     <div>
                                         <CardTitle className="flex items-center gap-2">
-                                            {scheme.name}
-                                            {!scheme.active && (
+                                            {scheme.title}
+                                            {!scheme.is_active && (
                                                 <Badge variant="outline" className="ml-2">Inactive</Badge>
                                             )}
                                         </CardTitle>
@@ -153,7 +262,7 @@ export function Schemes() {
                                         </p>
                                     </div>
                                     <Switch
-                                        checked={scheme.active}
+                                        checked={scheme.is_active}
                                         onCheckedChange={(checked) => handleToggleStatus(scheme.id, checked)}
                                     />
                                 </div>
@@ -169,6 +278,7 @@ export function Schemes() {
                                         <p className="text-3xl font-semibold text-blue-900">{scheme.enrolled}</p>
                                     </div>
 
+                                    {/* from transactional table */}
                                     <div className="p-4 bg-amber-50 rounded-lg">
                                         <div className="flex items-center gap-2 mb-2">
                                             <IndianRupee className="w-4 h-4 text-amber-600" />
@@ -205,14 +315,10 @@ export function Schemes() {
                             <TableRow>
                                 <TableHead>Scheme ID</TableHead>
                                 <TableHead>Scheme Name</TableHead>
-                                <TableHead>Type</TableHead>
                                 <TableHead>Duration</TableHead>
                                 <TableHead>Enrolled Users</TableHead>
                                 <TableHead>Revenue</TableHead>
-                                <TableHead>Avg Installment</TableHead>
-                                <TableHead>Rev/User</TableHead>
                                 <TableHead>Status</TableHead>
-                                <TableHead>Actions</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -221,14 +327,11 @@ export function Schemes() {
                                     <TableCell className="font-medium">{scheme.id}</TableCell>
                                     <TableCell>
                                         <div>
-                                            <p className="font-medium">{scheme.name}</p>
+                                            <p className="font-medium">{scheme.title}</p>
                                             <p className="text-xs text-gray-500">
                                                 {scheme.discount}% discount
                                             </p>
                                         </div>
-                                    </TableCell>
-                                    <TableCell>
-                                        <Badge variant="outline">{scheme.type}</Badge>
                                     </TableCell>
                                     <TableCell>
                                         <div className="flex items-center gap-1">
@@ -247,14 +350,8 @@ export function Schemes() {
                                             ₹{(scheme.revenue / 100000).toFixed(1)}L
                                         </span>
                                     </TableCell>
-                                    <TableCell>₹{scheme.avgInstallment.toLocaleString()}</TableCell>
                                     <TableCell>
-                                        <span className="font-semibold text-green-700">
-                                            ₹{Math.round(scheme.revenue / scheme.enrolled).toLocaleString()}
-                                        </span>
-                                    </TableCell>
-                                    <TableCell>
-                                        {scheme.active ? (
+                                        {scheme.is_active ? (
                                             <Badge className="bg-green-50 text-green-700 border-green-200 border">
                                                 Active
                                             </Badge>
@@ -264,12 +361,12 @@ export function Schemes() {
                                             </Badge>
                                         )}
                                     </TableCell>
-                                    <TableCell>
+                                    {/* <TableCell>
                                         <Switch
                                             checked={scheme.active}
                                             onCheckedChange={(checked) => handleToggleStatus(scheme.id, checked)}
                                         />
-                                    </TableCell>
+                                    </TableCell> */}
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -278,76 +375,15 @@ export function Schemes() {
             </Card>
 
             {/* Create Scheme Dialog */}
-            <Dialog open={showDialog} onOpenChange={setShowDialog}>
-                <DialogContent>
-                    <DialogHeader>
-                        <DialogTitle>Create New Scheme</DialogTitle>
-                    </DialogHeader>
-                    <div className="space-y-4">
-                        <div>
-                            <Label>Scheme Name</Label>
-                            <Input
-                                value={newScheme.name}
-                                onChange={(e) => setNewScheme({ ...newScheme, name: e.target.value })}
-                                placeholder="e.g., Gold Savings Plus"
-                            />
-                        </div>
 
-                        <div>
-                            <Label>Scheme Type</Label>
-                            <Select
-                                value={newScheme.type}
-                                onValueChange={(value) => setNewScheme({ ...newScheme, type: value })}
-                            >
-                                <SelectTrigger>
-                                    <SelectValue />
-                                </SelectTrigger>
-                                <SelectContent>
-                                    <SelectItem value="Monthly">Monthly</SelectItem>
-                                    <SelectItem value="Custom">Custom</SelectItem>
-                                    <SelectItem value="Flexible">Flexible</SelectItem>
-                                </SelectContent>
-                            </Select>
-                        </div>
+            <SchemeModal
+                show={show}
+                setShow={setShow}
+                newScheme={newScheme}
+                setNewScheme={setNewScheme}
+                handleCreateScheme={handleCreateScheme}
+            />
 
-                        <div>
-                            <Label>Duration (months)</Label>
-                            <Input
-                                type="number"
-                                value={newScheme.duration}
-                                onChange={(e) => setNewScheme({ ...newScheme, duration: parseInt(e.target.value) || 0 })}
-                            />
-                        </div>
-
-                        <div>
-                            <Label>Discount Benefit (%)</Label>
-                            <Input
-                                type="number"
-                                value={newScheme.discount}
-                                onChange={(e) => setNewScheme({ ...newScheme, discount: parseFloat(e.target.value) || 0 })}
-                                placeholder="e.g., 75 (for 75% off making charges)"
-                            />
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                            <Label>Active by Default</Label>
-                            <Switch
-                                checked={newScheme.active}
-                                onCheckedChange={(checked) => setNewScheme({ ...newScheme, active: checked })}
-                            />
-                        </div>
-
-                        <div className="flex gap-2 pt-4">
-                            <Button onClick={handleCreateScheme} className="flex-1 bg-amber-600 hover:bg-amber-700">
-                                Create Scheme
-                            </Button>
-                            <Button variant="outline" onClick={() => setShowDialog(false)}>
-                                Cancel
-                            </Button>
-                        </div>
-                    </div>
-                </DialogContent>
-            </Dialog>
         </div>
     );
 }
