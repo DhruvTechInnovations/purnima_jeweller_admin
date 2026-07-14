@@ -1,4 +1,5 @@
 'use client'
+import axios from "axios";
 import { useEffect, useMemo, useState } from "react";
 
 type KYCUser = {
@@ -143,7 +144,17 @@ export default function CustomerKYCPage() {
                 console.error(error);
             }
         };
-
+    const viewDocument = async (id: string) => {
+        try {
+            const response = await axios.get(
+                `http://localhost:3005/api/v1/kyc/${id}/doc`
+            );
+            console.log('presigned url', response.data.data)
+            window.open(response.data.data, "_blank");
+        } catch (err) {
+            console.error(err);
+        }
+    };
     if (loading) {
         return (
             <div className="flex items-center justify-center h-screen">
@@ -258,7 +269,7 @@ export default function CustomerKYCPage() {
 
                                 <tr
                                     key={user.id}
-                                    className="transition hover:bg-orange-50"
+                                    className="transition "
                                 >
 
                                     {/* Customer */}
@@ -291,13 +302,12 @@ export default function CustomerKYCPage() {
                                     {/* Document */}
                                     <td className="px-6 py-5">
 
-                                        <a
-                                            href={user.document_url}
-                                            target="_blank"
-                                            className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-medium text-orange-600 transition hover:bg-orange-100"
+                                        <button
+                                            onClick={() => viewDocument(user.id)}
+                                            className="rounded-xl bg-gray-100 px-4 py-2 text-sm font-medium text-orange-600 transition hover:bg-orange-100 cursor-pointer"
                                         >
                                             View Document
-                                        </a>
+                                        </button>
                                     </td>
 
 
@@ -326,7 +336,7 @@ export default function CustomerKYCPage() {
                                                 onClick={() =>
                                                     handleApprove(user.id)
                                                 }
-                                                className="rounded-xl bg-green-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-600"
+                                                className="rounded-xl bg-green-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-green-600 cursor-pointer"
                                             >
                                                 Approve
                                             </button>
@@ -335,7 +345,7 @@ export default function CustomerKYCPage() {
                                                 onClick={() =>
                                                     handleResubmit(user.id)
                                                 }
-                                                className="rounded-xl bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600"
+                                                className="rounded-xl bg-red-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-red-600 cursor-pointer"
                                             >
                                                 Resubmit
                                             </button>

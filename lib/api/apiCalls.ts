@@ -10,7 +10,15 @@ const api = axios.create({
     headers: {
         "Content-Type": "application/json",
     },
-});
+})
+const api2 = axios.create({
+    baseURL: "http://localhost:3001/api/gold-price",
+    timeout: 10000,
+    withCredentials: true,
+    headers: {
+        "Content-Type": "application/json",
+    },
+})
 // =========== Auth =========================================
 export const login = async ({ email, password }: { email: string, password: string }) => {
     try {
@@ -145,3 +153,26 @@ export const updateInventory = async (sku: string, quantity: number) => {
 //========= Notifications ========
 
 
+
+//========= Gold Price ========
+export const updateGoldPrice = async (price: number) => {
+    try {
+        const response = await api2.post("/update-price", { price });
+        toast.success("Gold price updated successfully");
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.response?.data?.message || error.message);
+        throw error;
+    }
+}
+
+export const fetchGoldPrice = async () => {
+    try {
+        const response = await api2.get("/get-price");
+        console.log(response.data)
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.response?.data?.message || error.message);
+        throw error;
+    }
+}
