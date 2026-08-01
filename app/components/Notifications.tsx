@@ -1,6 +1,6 @@
 "use client";
 
-import { fetchNotifications } from "@/helpers/notifications";
+import { getNotifications } from "@/lib/api/apiCalls";
 import {
     useQuery,
     useQueryClient,
@@ -24,7 +24,7 @@ export default function NotificationsPage() {
         error,
     } = useQuery({
         queryKey: ["notifications"],
-        queryFn: fetchNotifications,
+        queryFn: getNotifications,
         refetchInterval: 500000,
         refetchOnWindowFocus: true,
     });

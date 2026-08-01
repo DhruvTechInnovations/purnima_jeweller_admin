@@ -4,6 +4,7 @@ import { Toaster } from "sonner"
 import "./globals.css";
 import Sidebar from "./components/Sidebar";
 import Providers from "@/providers/Query_provider";
+import { AuthProvider } from "@/providers/Auth_provider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -39,8 +40,12 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col">
         {/* <Sidebar /> */}
         <Providers>
+          <AuthProvider>
 
-          {children}
+
+            {children}
+          </AuthProvider>
+
         </Providers>
 
 

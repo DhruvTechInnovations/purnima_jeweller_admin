@@ -31,6 +31,11 @@ const menuItems = [
         icon: Users,
     },
     {
+        id: "analytics",
+        label: "Analytics & Reports",
+        icon: BarChart3,
+    },
+    {
         id: "schemes",
         label: "Schemes",
         icon: Gift,
@@ -39,11 +44,6 @@ const menuItems = [
         id: "products",
         label: "Catalogue Management",
         icon: Package,
-    },
-    {
-        id: "analytics",
-        label: "Analytics & Reports",
-        icon: BarChart3,
     },
     {
         id: "campaigns",

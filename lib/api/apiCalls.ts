@@ -1,10 +1,11 @@
 import { toast } from "sonner";
 import axios from "axios"
-import Privateapi from "./axiosInstance";
+import Privateapi, { BASE_URL } from "./axiosInstance";
 import { is } from "zod/locales";
+import { setAccessToken } from "@/services/authToken";
 
 const api = axios.create({
-    baseURL: "http://localhost:3005/api/v1",
+    baseURL: BASE_URL,
     timeout: 10000,
     withCredentials: true,
     headers: {
@@ -12,7 +13,7 @@ const api = axios.create({
     },
 })
 const api2 = axios.create({
-    baseURL: "http://localhost:3001/api/gold-price",
+    baseURL: "https://goldmicroservice.purnimajeweller.com/api/gold-price/",
     timeout: 10000,
     withCredentials: true,
     headers: {
@@ -22,18 +23,29 @@ const api2 = axios.create({
 // =========== Auth =========================================
 export const login = async ({ email, password }: { email: string, password: string }) => {
     try {
-        const response = await api.post("/login", {
+        const response = await api.post("/admin/login", {
             email,
             password,
         });
-        console.log(response.status, "response.data");
-        toast.success("Login successful");
+        console.log(response.data.accessToken, "response.data");
+        setAccessToken(response.data.accessToken)
+        // toast.success("Login successful");
         return response.status;
     } catch (error: any) {
-        toast.error(error.message);
+        console.log(error.response?.data?.message || error.message, "error from the api call");
+        toast.error(error.response?.data?.message || error.message);
     }
 }
 
+export const logout = async () => {
+    try {
+        const response = await Privateapi.post('/admin/logout')
+        return response.data
+    }
+    catch (error: any) {
+        toast.error(error.message)
+    }
+}
 
 
 export const refresh = async () => {
@@ -63,6 +75,24 @@ export const userProfile = async () => {
 export const fetchDashboardAnalytics = async () => {
     try {
         const response = await api.get("/dashboard/analytics");
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.message);
+    }
+}
+
+export const fetchOrdersAnalytics = async () => {
+    try {
+        const response = await api.get("/orders/analytics");
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.message);
+    }
+}
+
+export const fetchSchemeSubscribers = async () => {
+    try {
+        const response = await api.get("/schemes/subscribers");
         return response.data;
     } catch (error: any) {
         toast.error(error.message);
@@ -153,12 +183,26 @@ export const updateInventory = async (sku: string, quantity: number) => {
 //========= Notifications ========
 
 
+export const getNotifications = async () => {
+    try {
+
+        const response = await Privateapi.get("/notifications")
+        console.log('in getnotifications', response.data)
+        return response.data;
+    }
+    catch (error: any) {
+        toast.error(error?.response?.data?.message || error.message)
+    }
+}
+
+
 
 //========= Gold Price ========
-export const updateGoldPrice = async (price: number) => {
+export const updateGoldPrice = async (data: any) => {
     try {
-        const response = await api2.post("/update-price", { price });
-        toast.success("Gold price updated successfully");
+        const payload = typeof data === 'object' ? data : { price: data };
+        const response = await api2.post("/update-price", payload);
+        toast.success("Price updated successfully");
         return response.data;
     } catch (error: any) {
         toast.error(error.response?.data?.message || error.message);
@@ -174,5 +218,37 @@ export const fetchGoldPrice = async () => {
     } catch (error: any) {
         toast.error(error.response?.data?.message || error.message);
         throw error;
+    }
+}
+
+//========= KYC ========
+export const fetchKYCUsers = async () => {
+    try {
+        const response = await Privateapi.get("/kyc");
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.response?.data?.message || error.message);
+        throw error;
+    }
+}
+
+export const approveKYC = async (id: string) => {
+    try {
+        const response = await Privateapi.patch(`/kyc/${id}/approve`);
+        return response.data;
+    } catch (error: any) {
+        toast.error(error.response?.data?.message || error.message);
+        throw error;
+    }
+}
+
+
+export const viewKYCDocument = async (id: string) => {
+    try {
+        const response = await Privateapi.get(`/kyc/${id}/doc`)
+        console.log('inside the kyc document', response.data.data)
+        return response.data
+    } catch (err: any) {
+        toast.error(err.message)
     }
 }

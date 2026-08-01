@@ -1,10 +1,12 @@
-import { Schemes } from "../../components/Schemes";
+// import { Schemes } from "../../components/Schemes";
 
 const page = () => {
     return (
         <div>
 
-            <Schemes />
+            {/* <Schemes /> */}
+            <div className="h-screen text-xl font-bold flex items-center justify-center">Schemes and Reports</div>
+
 
         </div>
     );

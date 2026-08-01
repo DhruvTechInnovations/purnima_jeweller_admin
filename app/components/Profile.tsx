@@ -10,7 +10,7 @@ import {
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { fetchNotifications } from "../../helpers/notifications"
+import { getNotifications, logout } from "@/lib/api/apiCalls";
 export default function ProfilePopup({ SidebarOpen }: any) {
     const [open, setOpen] = useState(false);
     const router = useRouter();
@@ -38,7 +38,7 @@ export default function ProfilePopup({ SidebarOpen }: any) {
     }, []);
     const { data, isLoading, error } = useQuery({
         queryKey: ['notifications'],
-        queryFn: fetchNotifications,
+        queryFn: getNotifications,
         refetchInterval: 30000,
     })
     const res = data?.data || [];
@@ -47,6 +47,10 @@ export default function ProfilePopup({ SidebarOpen }: any) {
         (notification: any) => !notification.is_read
     ).length;
     console.log('unread count', unreadCount)
+    const handleLogout = async () => {
+        await logout();
+        router.push('/');
+    }
     return (
         <div className="p-4 border-gray-200 relative" ref={popupRef}>
             {/* Profile Button */}
@@ -107,7 +111,7 @@ export default function ProfilePopup({ SidebarOpen }: any) {
                         <Settings className="w-4 h-4" />
                         Settings
                     </button>
-                    <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-50 text-red-600 transition-colors text-sm cursor-pointer" onClick={() => router.push('/')}>
+                    <button className="w-full flex items-center gap-3 px-4 py-3 hover:bg-red-50 text-red-600 transition-colors text-sm cursor-pointer" onClick={handleLogout}>
                         <LogOut className="w-4 h-4" />
                         Logout
                     </button>

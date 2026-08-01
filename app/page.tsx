@@ -37,12 +37,10 @@ export default function Login() {
       setLoading(true);
 
       const res = await login({ email, password })
-      console.log(res, "res");
+      console.log('in loign ', res);
       if (res === 200) {
         toast.success("Login successful");
         router.push("/dashboard");
-      } else {
-        toast.error("Invalid credentials");
       }
       setLoading(false);
     } catch (error: any) {
@@ -57,16 +55,16 @@ export default function Login() {
       <div className="w-full max-w-md px-6">
         {/* Logo and Header */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-16 h-16 bg-[#5f2f3a] rounded-full mb-4">
+          <div className="inline-flex items-center justify-center  mb-4">
             <img
-              src="https://jplawsuvidha.com/Purnima%20Jewellers 3.png"
-              className="w-8 h-8 text-white"
+              src="/purnima.png"
+              className="w-[350px] h-auto"
             />
           </div>
-          <h1 className="text-3xl font-semibold text-gray-900">
+          {/* <h1 className="text-3xl font-semibold text-gray-900">
             Purnima Jeweller
-          </h1>
-          <p className="text-gray-600 mt-2">
+          </h1> */}
+          <p className="text-amber-700 text-2xl mt-2">
             Admin Management Portal
           </p>
         </div>
