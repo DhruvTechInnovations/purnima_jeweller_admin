@@ -1,4 +1,4 @@
-import Products from "@/app/components/Catalogue";
+import Products from "@/components/Catalogue";
 
 export default function page() {
     return (

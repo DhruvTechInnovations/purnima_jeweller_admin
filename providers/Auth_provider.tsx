@@ -45,6 +45,7 @@ interface AuthContextType {
     isAuthenticated: boolean;
 
     logout: () => void;
+    setAdmin: (admin: Admin) => void;
 
 }
 
@@ -74,7 +75,7 @@ export function AuthProvider({
 
 
             const response = await axios.post(
-                "http://localhost:3005/api/v1/auth/admin/validate",
+                "https://backend.purnimajeweller.com/api/v1/auth/admin/validate",
                 {},
                 {
                     withCredentials: true
@@ -133,7 +134,7 @@ export function AuthProvider({
 
 
             await axios.post(
-                "http://localhost:3005/api/v1/auth/admin/logout",
+                "https://backend.purnimajeweller.com/api/v1/auth/admin/logout",
                 {},
                 {
                     withCredentials: true
@@ -169,7 +170,8 @@ export function AuthProvider({
                 admin,
                 loading,
                 isAuthenticated: !!admin,
-                logout
+                logout,
+                setAdmin
             }}
         >
 

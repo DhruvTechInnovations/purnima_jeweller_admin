@@ -12,14 +12,14 @@ const api = axios.create({
         "Content-Type": "application/json",
     },
 })
-const api2 = axios.create({
-    baseURL: "https://goldmicroservice.purnimajeweller.com/api/gold-price/",
-    timeout: 10000,
-    withCredentials: true,
-    headers: {
-        "Content-Type": "application/json",
-    },
-})
+// const api2 = axios.create({
+//     baseURL: "https://goldmicroservice.purnimajeweller.com/api/gold-price/",
+//     timeout: 10000,
+//     withCredentials: true,
+//     headers: {
+//         "Content-Type": "application/json",
+//     },
+// })
 // =========== Auth =========================================
 export const login = async ({ email, password }: { email: string, password: string }) => {
     try {
@@ -30,7 +30,7 @@ export const login = async ({ email, password }: { email: string, password: stri
         console.log(response.data.accessToken, "response.data");
         setAccessToken(response.data.accessToken)
         // toast.success("Login successful");
-        return response.status;
+        return response.data;
     } catch (error: any) {
         console.log(error.response?.data?.message || error.message, "error from the api call");
         toast.error(error.response?.data?.message || error.message);
@@ -185,7 +185,6 @@ export const updateInventory = async (sku: string, quantity: number) => {
 
 export const getNotifications = async () => {
     try {
-
         const response = await Privateapi.get("/notifications")
         console.log('in getnotifications', response.data)
         return response.data;
@@ -195,13 +194,36 @@ export const getNotifications = async () => {
     }
 }
 
+export const markNotificationAsRead = async (id: string | number) => {
+    try {
+        const response = await Privateapi.patch(`/notifications/${id}/read`);
+        return response.data;
+    } catch (error: any) {
+        console.error("Failed to mark notification as read:", error);
+        toast.error(error?.response?.data?.message || error.message);
+        throw error;
+    }
+};
+
+export const markAllNotificationsAsRead = async () => {
+    try {
+        const response = await Privateapi.patch("/notifications/read-all");
+        toast.success("All notifications marked as read");
+        return response.data;
+    } catch (error: any) {
+        console.error("Failed to mark all notifications as read:", error);
+        toast.error(error?.response?.data?.message || error.message);
+        throw error;
+    }
+};
+
 
 
 //========= Gold Price ========
 export const updateGoldPrice = async (data: any) => {
     try {
         const payload = typeof data === 'object' ? data : { price: data };
-        const response = await api2.post("/update-price", payload);
+        const response = await Privateapi.post("/update_price", payload);
         toast.success("Price updated successfully");
         return response.data;
     } catch (error: any) {
@@ -212,7 +234,7 @@ export const updateGoldPrice = async (data: any) => {
 
 export const fetchGoldPrice = async () => {
     try {
-        const response = await api2.get("/get-price");
+        const response = await Privateapi.get("/live");
         console.log(response.data)
         return response.data;
     } catch (error: any) {

@@ -1,4 +1,4 @@
-import Quotes from '@/app/components/Quotes';
+import Quotes from '@/components/Quotes';
 import React from 'react';
 
 const Page = () => {

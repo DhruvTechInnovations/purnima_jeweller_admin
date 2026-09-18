@@ -1,4 +1,4 @@
-import NotificationsPage from '@/app/components/Notifications';
+import NotificationsPage from '@/components/Notifications';
 import React from 'react';
 
 const Page = () => {

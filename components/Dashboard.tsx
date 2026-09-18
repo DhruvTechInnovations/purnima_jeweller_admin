@@ -9,7 +9,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 export default function Dashboard() {
     const [analytics, setAnalytics] = useState<any>(null);
     const [loading, setLoading] = useState(true);
-    const [selectedPriceType, setSelectedPriceType] = useState<'24k' | '22k' | 'silver'>('24k');
+    const [selectedPriceType, setSelectedPriceType] = useState<'24k' | '22k' | '18k' | 'silver'>('24k');
     const [priceValue, setPriceValue] = useState<string>('');
 
     const queryClient = useQueryClient();
@@ -155,10 +155,11 @@ export default function Dashboard() {
                                 <label className="text-sm font-medium text-gray-700 block mb-2">
                                     Select Price to Update
                                 </label>
-                                <div className="grid grid-cols-3 gap-3">
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                                     {[
                                         { id: '24k', label: '24K Gold', sub: 'Per gram' },
                                         { id: '22k', label: '22K Gold', sub: 'Per gram' },
+                                        { id: '18k', label: '18K Gold', sub: 'Per gram' },
                                         { id: 'silver', label: 'Silver', sub: 'Per 10g' },
                                     ].map((option) => (
                                         <label
@@ -174,7 +175,7 @@ export default function Dashboard() {
                                                 value={option.id}
                                                 checked={selectedPriceType === option.id}
                                                 onChange={() => {
-                                                    setSelectedPriceType(option.id as '24k' | '22k' | 'silver');
+                                                    setSelectedPriceType(option.id as '24k' | '22k' | '18k' | 'silver');
                                                     setPriceValue('');
                                                 }}
                                                 className="sr-only"
@@ -191,6 +192,7 @@ export default function Dashboard() {
                                 <label htmlFor="priceInput" className="text-sm font-medium text-gray-700 block mb-1">
                                     {selectedPriceType === '24k' && '24K Gold Price (per gram)'}
                                     {selectedPriceType === '22k' && '22K Gold Price (per gram)'}
+                                    {selectedPriceType === '18k' && '18K Gold Price (per gram)'}
                                     {selectedPriceType === 'silver' && 'Silver Price (per 10 gram)'}
                                 </label>
                                 <div className="relative mt-1">
@@ -206,7 +208,9 @@ export default function Dashboard() {
                                                 ? 'Enter new 24K price e.g. 6500'
                                                 : selectedPriceType === '22k'
                                                     ? 'Enter new 22K price e.g. 6000'
-                                                    : 'Enter new silver price e.g. 850'
+                                                    : selectedPriceType === '18k'
+                                                        ? 'Enter new 18K price e.g. 5000'
+                                                        : 'Enter new silver price e.g. 850'
                                         }
                                     />
                                 </div>
@@ -220,7 +224,7 @@ export default function Dashboard() {
                             >
                                 {updateGoldPriceMutation.isPending
                                     ? 'Updating...'
-                                    : `Update ${selectedPriceType === '24k' ? '24K Gold' : selectedPriceType === '22k' ? '22K Gold' : 'Silver'} Price`}
+                                    : `Update ${selectedPriceType === '24k' ? '24K Gold' : selectedPriceType === '22k' ? '22K Gold' : selectedPriceType === '18k' ? '18K Gold' : 'Silver'} Price`}
                             </button>
 
                             {/* {priceHistory.length > 0 && (
@@ -259,7 +263,7 @@ export default function Dashboard() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="font-medium text-amber-900">New Quote Requests</p>
-                                        <p className="text-sm text-amber-700">2 pending reviews</p>
+                                        <p className="text-sm text-amber-700"></p>
                                     </div>
                                     <TrendingUp className="w-5 h-5 text-amber-600" />
                                 </div>
@@ -269,7 +273,7 @@ export default function Dashboard() {
                                 <div className="flex items-center justify-between">
                                     <div>
                                         <p className="font-medium text-blue-900">KYC Pending</p>
-                                        <p className="text-sm text-blue-700">2 awaiting approval</p>
+                                        <p className="text-sm text-blue-700"></p>
                                     </div>
                                     <Users className="w-5 h-5 text-blue-600" />
                                 </div>

@@ -1,4 +1,4 @@
-import Enquiries from '@/app/components/Enquiries';
+import Enquiries from '@/components/Enquiries';
 import React from 'react';
 
 const Page = () => {

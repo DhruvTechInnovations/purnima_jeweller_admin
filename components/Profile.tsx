@@ -41,15 +41,20 @@ export default function ProfilePopup({ SidebarOpen }: any) {
         queryFn: getNotifications,
         refetchInterval: 30000,
     })
-    const res = data?.data || [];
-    console.log('res', res)
-    const unreadCount = res.filter(
-        (notification: any) => !notification.is_read
+    const notificationsList = Array.isArray(data)
+        ? data
+        : Array.isArray(data?.data)
+            ? data.data
+            : Array.isArray(data?.notifications)
+                ? data.notifications
+                : [];
+
+    const unreadCount = notificationsList.filter(
+        (notification: any) => !(notification.is_read ?? notification.isRead ?? false)
     ).length;
-    console.log('unread count', unreadCount)
     const handleLogout = async () => {
         await logout();
-        router.push('/');
+        router.replace('/');
     }
     return (
         <div className="p-4 border-gray-200 relative" ref={popupRef}>
@@ -86,7 +91,7 @@ export default function ProfilePopup({ SidebarOpen }: any) {
                             </div>
 
                             <p className="text-xs text-gray-500">
-                                admin@jewel.com
+                                admin@purnimajeweller.com
                             </p>
                         </div>) : (<div><Crown className="w-4 h-4" /></div>)}
                 </div>

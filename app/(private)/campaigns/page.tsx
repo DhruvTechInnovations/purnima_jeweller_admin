@@ -1,4 +1,4 @@
-import Campaign from '@/app/components/Campaigns';
+import Campaign from '@/components/Campaigns';
 import React from 'react';
 
 const Page = () => {

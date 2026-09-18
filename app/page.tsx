@@ -1,20 +1,21 @@
 "use client";
 
 import { useState } from "react";
-import { Button } from "@/app/components/ui/button";
-import { Input } from "@/app/components/ui/input";
-import { Label } from "@/app/components/ui/label";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Card,
   CardContent,
   CardHeader,
   CardTitle,
-} from "@/app/components/ui/card";
+} from "@/components/ui/card";
 import { Lock, Mail, Gem, EyeOff, Eye } from "lucide-react";
 import { toast } from "sonner";
 import loginSchema from "@/services/LoginSchema";
 import { login } from '../lib/api/apiCalls'
 import { useRouter } from "next/navigation";
+import { useAuth } from "@/providers/Auth_provider";
 
 
 export default function Login() {
@@ -23,7 +24,7 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const [showPassword, SetShowPassword] = useState(false)
   const router = useRouter();
-
+  const { setAdmin } = useAuth()
   const handleLogin = async (e: React.FormEvent) => {
     try {
       e.preventDefault();
@@ -37,9 +38,10 @@ export default function Login() {
       setLoading(true);
 
       const res = await login({ email, password })
-      console.log('in loign ', res);
-      if (res === 200) {
+      // console.log('in loign ', res);
+      if (res.success === true) {
         toast.success("Login successful");
+        setAdmin(res.admin);
         router.push("/dashboard");
       }
       setLoading(false);
@@ -126,7 +128,7 @@ export default function Login() {
                 </div>
               </div>
 
-              <div className="flex items-center justify-between">
+              {/* <div className="flex items-center justify-between">
                 <label className="flex items-center">
                   <input
                     type="checkbox"
@@ -142,7 +144,7 @@ export default function Login() {
                 >
                   Forgot password?
                 </a>
-              </div>
+              </div> */}
 
               <Button
                 type="submit"

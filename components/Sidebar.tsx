@@ -15,7 +15,7 @@ import {
     Crown,
 } from "lucide-react";
 
-import { Button } from "../components/ui/button";
+import { Button } from "./ui/button";
 import ProfilePopup from "./Profile";
 import { useRouter } from "next/navigation";
 
@@ -93,7 +93,7 @@ export default function Sidebar({
                     {sidebarOpen && (
                         <div>
                             <h1 className="text-lg font-semibold text-gray-900">
-                                Purnima Jewellers
+                                Purnima Jeweller
                             </h1>
 
                             <p className="text-sm text-gray-500">
@@ -147,7 +147,7 @@ export default function Sidebar({
                                         : "justify-center"
                                     }
                                 `}
-                                onClick={() => router.push(item.id)}
+                                onClick={() => router.replace(`/${item.id}`)}
                             >
                                 <Icon className="w-5 h-5 flex-shrink-0" />
 

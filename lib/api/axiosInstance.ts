@@ -15,6 +15,7 @@ import axios from "axios";
 
 const env = 'development';
 export const BASE_URL = "https://backend.purnimajeweller.com/api/v1";
+// export const BASE_URL = 'http://localhost:3005/api/v1'
 console.log(BASE_URL, "BASE_URL");
 
 // ─── Create Instance ──────────────────────────────────────────────────────────

@@ -1,4 +1,4 @@
-import CustomerKYCPage from "@/app/components/CustomerKYC";
+import CustomerKYCPage from "@/components/CustomerKYC";
 export default function page() {
     return (
         <div>
