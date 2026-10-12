@@ -274,3 +274,47 @@ export const viewKYCDocument = async (id: string) => {
         toast.error(err.message)
     }
 }
+
+//========= Manual Scheme Payment ========
+export const recordManualSchemePayment = async (paymentData: any) => {
+    try {
+        const isFormData = typeof FormData !== "undefined" && paymentData instanceof FormData;
+        const config = isFormData
+            ? {
+                headers: {
+                    "Content-Type": "multipart/form-data",
+                },
+            }
+            : undefined;
+
+        const response = await Privateapi.post("/schemes/manual-payment", paymentData, config);
+        return response.data;
+    } catch (error: any) {
+        console.error("API payment record error:", error.response?.data?.message || error.message);
+        throw error;
+    }
+}
+
+export const fetchManualSchemePayments = async () => {
+    try {
+        const response = await Privateapi.get("/schemes/manual-payment");
+        return response.data;
+    } catch (error: any) {
+        console.warn("API manual payments fetch error:", error.message);
+        return { success: false, data: [] };
+    }
+}
+
+export const fetchManualPaymentReceipt = async (idOrReceiptNo: string) => {
+    try {
+        const response = await Privateapi.get(`/schemes/manual-payment/${idOrReceiptNo}/receipt`);
+        return response.data;
+    } catch (error: any) {
+        console.error("API fetch manual payment receipt error:", error);
+        throw error;
+    }
+}
+
+
+
+

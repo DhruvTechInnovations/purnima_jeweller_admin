@@ -13,11 +13,12 @@ import {
     Menu,
     X,
     Crown,
+    Receipt,
 } from "lucide-react";
 
 import { Button } from "./ui/button";
 import ProfilePopup from "./Profile";
-import { useRouter } from "next/navigation";
+import { useRouter, usePathname } from "next/navigation";
 
 const menuItems = [
     {
@@ -39,6 +40,11 @@ const menuItems = [
         id: "schemes",
         label: "Schemes",
         icon: Gift,
+    },
+    {
+        id: "scheme-payment",
+        label: "Manual Scheme Payment",
+        icon: Receipt,
     },
     {
         id: "products",
@@ -69,6 +75,7 @@ export default function Sidebar({
 }) {
     const [sidebarOpen, setSidebarOpen] = useState(true);
     const router = useRouter();
+    const pathname = usePathname();
 
     return (
         <div className="fixed inset-0 flex h-screen overflow-hidden bg-gray-50">
@@ -122,7 +129,7 @@ export default function Sidebar({
                     {menuItems.map((item) => {
                         const Icon = item.icon;
 
-                        const isActive = false;
+                        const isActive = pathname === `/${item.id}` || pathname?.startsWith(`/${item.id}/`);
 
                         return (
                             <button
@@ -139,7 +146,7 @@ export default function Sidebar({
                                     duration-0
                                     cursor-pointer
                                     ${isActive
-                                        ? "bg-amber-50 text-amber-700 border border-amber-200"
+                                        ? "bg-amber-50 text-amber-700 border border-amber-200 font-semibold"
                                         : "text-gray-700 hover:bg-gray-50"
                                     }
                                     ${sidebarOpen
